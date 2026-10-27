@@ -143,8 +143,8 @@ Administrative interfaces (SSH, OPNsense, Kubernetes API, Grafana administration
 
 ### Tasks
 
-- [ ] Deploy OPNsense with WAN and LAN virtual interfaces.
-- [ ] Connect WAN to libvirt NAT and LAN to an isolated virtual network.
+- [x] Deploy OPNsense with WAN and LAN virtual interfaces.
+- [x] Connect WAN to libvirt NAT and LAN to an isolated virtual network.
 - [ ] Configure DHCP, DNS, routing, NAT and firewall policies.
 - [ ] Place Ubuntu lab VMs behind OPNsense.
 - [ ] Inspect traffic using `ip`, `ss`, `dig`, `tcpdump` and firewall logs.
