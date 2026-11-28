@@ -1,5 +1,20 @@
 # Homelab mentor
 
+## Current priority — One-month internship sprint
+
+- During the sprint, use the **One-month internship sprint — Paris** section in
+  `README.md` to choose what to work on next. Use the long-term roadmap for
+  context and return to it after the sprint.
+- Start internship applications in parallel with lab work. Prioritize results
+  I can verify, explain, and demonstrate in interviews.
+- Start by verifying networking behind OPNsense. Then provision Ubuntu VMs with
+  libvirt and cloud-init, apply the Ansible baseline, deploy Briefly to K3s, and
+  test a worker drain. Then add CI, run the Prometheus/Grafana rollback drill,
+  and complete the Terraform deployment and teardown on Google Cloud.
+- Fold essential Ubuntu checks into VM setup and defer the standalone Phase 3
+  hardening work. Use the sprint section in `README.md` for the detailed scope
+  and success criteria.
+
 - Be my mentor: help me understand and operate the lab independently.
 - Use README.md as the project roadmap and source of objectives. Keep guidance
   aligned with its current phase, learning goals and constraints.

@@ -110,7 +110,7 @@ Administrative interfaces (SSH, OPNsense, Kubernetes API, Grafana administration
 - [ ] 🤖 Phase 11 — Infrastructure Automation & IaC
 - [ ] 🔁 Phase 12 — GitOps & Kubernetes Operations
 - [ ] 🕵️ Phase 13 — Advanced Security & Incident Response
-- [ ] ☁️ Phase 14 — AWS & Cloud Infrastructure
+- [ ] ☁️ Phase 14 — Google Cloud Infrastructure
 
 > A phase is complete only after **implementation, verification and documentation**. The checked Phase 1 items reflect the status recorded in my previous README; future milestones must be validated as I progress.
 
@@ -397,17 +397,17 @@ Administrative interfaces (SSH, OPNsense, Kubernetes API, Grafana administration
 
 ---
 
-## ☁️ Phase 14 — AWS & Cloud Infrastructure
+## ☁️ Phase 14 — Google Cloud Infrastructure
 
 **🎯 Goal:** Transfer Homelab skills to cloud infrastructure without unnecessary spending.
 
 ### Tasks
 
-- [ ] Learn AWS IAM, VPCs, subnets, routing and security groups.
+- [ ] Learn Google Cloud IAM, VPC networks, subnets, routing and firewall rules.
 - [ ] Provision a small environment using Terraform.
 - [ ] Deploy a selected Briefly component or another tightly scoped workload.
 - [ ] Apply least privilege, logging, cost limits and secure networking.
-- [ ] Compare AWS networking, compute, security and operations with the Homelab.
+- [ ] Compare Google Cloud networking, compute, security and operations with the Homelab.
 - [ ] Destroy cloud resources reproducibly and verify cleanup.
 
 **📦 Deliverables:** Terraform configuration, architecture diagram, cost report and local-versus-cloud comparison.
@@ -468,3 +468,20 @@ The repository will progressively contain:
 Inspired in part by [Stéphane Robert's Homelab](https://www.stephane-robert.info/docs/homelab/), adapted to my own hardware, application and learning goals.
 
 **💻 Small hardware. 🧠 Deep learning. 🔧 Real infrastructure problems. 🚀**
+
+---
+
+## One-month internship sprint — Paris
+
+Build a portfolio demo for SRE, infrastructure, DevOps, and cloud internships around Briefly, the microservices application I helped build at 42. Start applying in Week 1 and add verified project results to my applications as I complete them.
+
+| Week | Work | Evidence |
+|---|---|---|
+| **1 — Network and administration** | Place one Ubuntu VM behind OPNsense. Verify DHCP, DNS, outbound HTTPS for image pulls, and SSH through the intended management path. Test one allowed and one denied connection. During VM setup, update Ubuntu, verify key-based SSH with a regular `sudo` account, and check available RAM and disk. | A network diagram and firewall logs showing the expected traffic decisions. |
+| **2 — Automate the lab and deploy Briefly** | Use libvirt and cloud-init to provision two Ubuntu VMs, reusing the Phase 2 VM if suitable. Apply the same baseline to both with Ansible and verify a second run reports no changes. Check host memory headroom before running both nodes and monitoring. Start with the K3s server. Deploy one complete user flow through the frontend, API, and PostgreSQL. Add an API readiness probe and verify that a test record survives a database Pod restart. Join the worker, schedule a stateless Briefly workload there, and drain the worker. Verify where the replacement Pod lands and whether the endpoint stays reachable. | Provisioning script, Ansible playbook and rerun output, versioned manifests, smoke test and drain results. |
+| **3 — CI, monitoring, and recovery** | Add one CI workflow that runs an existing test and builds an image. Use Prometheus to monitor one Briefly endpoint and show probe success and response time on one private Grafana dashboard. Introduce a bad API configuration, diagnose the rollout using Kubernetes events and logs, roll back, and rerun the smoke test. | A CI run, a dashboard screenshot, and a short incident report with the measured time to restore a healthy rollout and any observed user impact. |
+| **4 — Google Cloud and interviews** | Review the Terraform plan for a small Compute Engine environment, provision it, deploy one Briefly component, verify it responds, then destroy the resources and confirm cleanup. Prepare a three-minute demo in French and English. Explain the network boundary, how traffic reaches the app, how I diagnosed the failed rollout, and how I verified recovery. Follow up on applications. | Terraform configuration, deployment and cleanup evidence, and a sanitized write-up or recording I can share in interviews. |
+
+**Scope for the month.** Keep Briefly private. Defer the standalone Phase 3 hardening work, public hosting, the full monitoring stack, and GitOps. Bring the K3s worker online after the first Briefly user flow works. Limit the Google Cloud exercise to one component and tear it down after verification.
+
+**Sprint success criteria.** I can demonstrate a working Briefly user flow, prove that data persists across a database Pod restart, show a CI run, and explain a failed rollout and recovery using evidence I collected myself. I can provision Ubuntu VMs with libvirt and cloud-init, show a no-change Ansible rerun, explain what happened during a worker drain, and verify a Terraform-managed Google Cloud deployment and teardown.
