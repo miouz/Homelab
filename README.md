@@ -53,7 +53,13 @@ The host is **both my desktop/media machine and my virtualization host**. Lab wo
                         OPNsense VM
                       Firewall / Router
                             |
-                     Isolated Lab LAN
+                            +-----------------------+
+                            |                       |
+                      Website subnet         Private subnet
+                            |                       |
+                            |                   Hermes VM
+                            |                       |
+                            |                   Hermes Agent
                             |
            +----------------+----------------+
            |                                 |
@@ -78,16 +84,29 @@ The host is **both my desktop/media machine and my virtualization host**. Lab wo
 
 ### 🔐 Remote administration and public access
 
-```text
-Personal laptop -- Tailscale --> Omarchy host (SSH jump host)
-                                      |
-                              Isolated lab network
-                                      |
-                           Ubuntu / Kubernetes nodes
+**Current network.** OPNsense provides DHCP and routes traffic for two
+separate libvirt bridges and subnets. The temporary host address used during
+setup has been removed. Use the local OPNsense VNC console for recovery.
 
-External users -- HTTPS --> Secured Briefly entry point
-                              (no public admin access)
+```text
+Home LAN / Internet
+         |
+ libvirt NAT (WAN)
+         |
+     OPNsense
+       |    |
+       |    +-- site-lan   --> ubuntu-lab (Briefly planned)
+       +------- hermes-lan --> Hermes VM (Hermes Agent planned)
+
+Mac -- Tailscale SSH --> ubuntu-lab and Hermes VM
+Hermes VM -- Tailscale --> Ollama on the Mac
 ```
+
+OPNsense rules block routed private IPv4 destinations from both subnets,
+with an exception for DNS to each subnet's gateway. Tailscale grants allow
+the Mac to initiate SSH to both guests and the Hermes VM to reach Ollama.
+Both guests retain outbound HTTPS. The private Hermes UI for the Mac and
+phone is planned.
 
 Administrative interfaces (SSH, OPNsense, Kubernetes API, Grafana administration and databases) stay private. Public access to Briefly is a separate, deliberate security decision; a tunnel or controlled HTTPS ingress can be evaluated when the app is ready.
 
@@ -143,14 +162,22 @@ Administrative interfaces (SSH, OPNsense, Kubernetes API, Grafana administration
 
 ### Tasks
 
-- [x] Deploy OPNsense with WAN and LAN virtual interfaces.
-- [x] Connect WAN to libvirt NAT and LAN to an isolated virtual network.
-- [ ] Configure DHCP, DNS, routing, NAT and firewall policies.
-- [ ] Place Ubuntu lab VMs behind OPNsense.
-- [ ] Inspect traffic using `ip`, `ss`, `dig`, `tcpdump` and firewall logs.
-- [ ] Configure Tailscale on Omarchy and my personal laptop.
-- [ ] Access lab VMs through an SSH jump host.
-- [ ] Test allowed and denied traffic and document recovery from a firewall mistake.
+- [x] Connect OPNsense WAN to libvirt NAT and attach `site-lan` and `hermes-lan` on separate bridges and subnets.
+- [x] Move `ubuntu-lab` to `site-lan` and attach the Hermes VM to `hermes-lan`.
+- [x] Configure OPNsense DHCP and IPv4 firewall rules. Verify both guests obtain leases and can resolve DNS and reach the Ubuntu archive over HTTPS.
+- [x] Configure Tailscale on both guests and the Mac. Verify key-based SSH directly from the Mac to both guests.
+- [x] Test guest-to-guest SSH over lab IPv4 and Tailscale. Observe firewall blocks for HTTPS from both guests to the home router.
+- [x] Remove the temporary host address from the Hermes bridge and verify Mac-to-Hermes SSH still works over Tailscale.
+- [ ] Verify that neither guest can initiate connections to the homelab host through remaining paths.
+- [ ] Document firewall troubleshooting and recovery using the OPNsense VNC console.
+
+### Hermes Agent setup
+
+- [x] Provision the Hermes Ubuntu VM and verify cloud-init completed.
+- [x] Test Ollama on the Mac through private Tailscale Serve. Verify the Hermes VM reaches the API and `ubuntu-lab` times out on the same endpoint.
+- [ ] Install Hermes Agent under a dedicated Linux account and configure the Mac's Ollama endpoint as the default model route for personal requests.
+- [ ] Configure Codex or Claude Code for coding tasks and verify with test prompts that personal requests and context stay on the Ollama route.
+- [ ] Verify guest-to-host isolation and private Hermes UI access from the Mac and phone before personal use.
 
 **📦 Deliverables:** Network diagram, firewall policy table, OPNsense configuration notes and remote-access runbook.
 
@@ -481,6 +508,15 @@ Build a portfolio demo for SRE, infrastructure, DevOps, and cloud internships ar
 | **2 — Automate the lab and deploy Briefly** | Use libvirt and cloud-init to provision two Ubuntu VMs, reusing the Phase 2 VM if suitable. Apply the same baseline to both with Ansible and verify a second run reports no changes. Check host memory headroom before running both nodes and monitoring. Start with the K3s server. Deploy one complete user flow through the frontend, API, and PostgreSQL. Add an API readiness probe and verify that a test record survives a database Pod restart. Join the worker, schedule a stateless Briefly workload there, and drain the worker. Verify where the replacement Pod lands and whether the endpoint stays reachable. | Provisioning script, Ansible playbook and rerun output, versioned manifests, smoke test and drain results. |
 | **3 — CI, monitoring, and recovery** | Add one CI workflow that runs an existing test and builds an image. Use Prometheus to monitor one Briefly endpoint and show probe success and response time on one private Grafana dashboard. Introduce a bad API configuration, diagnose the rollout using Kubernetes events and logs, roll back, and rerun the smoke test. | A CI run, a dashboard screenshot, and a short incident report with the measured time to restore a healthy rollout and any observed user impact. |
 | **4 — Google Cloud and interviews** | Review the Terraform plan for a small Compute Engine environment, provision it, deploy one Briefly component, verify it responds, then destroy the resources and confirm cleanup. Prepare a three-minute demo in French and English. Explain the network boundary, how traffic reaches the app, how I diagnosed the failed rollout, and how I verified recovery. Follow up on applications. | Terraform configuration, deployment and cleanup evidence, and a sanitized write-up or recording I can share in interviews. |
+
+**Week 1 isolation milestone.** The shared setup LAN has been split into
+`site-lan` and `hermes-lan` behind OPNsense. DHCP, DNS, outbound IPv4 HTTPS,
+Mac-to-guest SSH, guest-to-guest SSH blocks, and blocks from both guests to
+the home router have been tested. The Hermes VM reaches Ollama over Tailscale,
+and `ubuntu-lab` times out on the same endpoint. Finish verifying the
+guest-to-host boundary and document recovery before using Hermes for personal
+tasks or publishing Briefly. Verify the Hermes UI and request routing as part
+of the Phase 2 checklist above.
 
 **Scope for the month.** Keep Briefly private. Defer the standalone Phase 3 hardening work, public hosting, the full monitoring stack, and GitOps. Bring the K3s worker online after the first Briefly user flow works. Limit the Google Cloud exercise to one component and tear it down after verification.
 
