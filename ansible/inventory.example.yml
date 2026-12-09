@@ -1,0 +1,11 @@
+all:
+  children:
+    ubuntu_nodes:
+      vars:
+        ansible_user: ubuntu
+        ansible_python_interpreter: /usr/bin/python3
+      children:
+        k3s_servers:
+          hosts:
+            ubuntu-lab:
+              ansible_host: "{{ ubuntu_lab_address }}"

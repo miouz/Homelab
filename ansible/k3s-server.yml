@@ -1,0 +1,88 @@
+---
+- name: Bootstrap the K3s server
+  hosts: k3s_servers
+  become: true
+  vars:
+    k3s_version: v1.36.7+k3s1
+  tasks:
+    - name: Require the server's private LAN address
+      ansible.builtin.assert:
+        that:
+          - k3s_node_ip is defined
+          - k3s_node_ip in ansible_facts['all_ipv4_addresses']
+        fail_msg: Pass k3s_node_ip as the IPv4 address of the server's lab LAN interface.
+
+    - name: Create the K3s configuration directory
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        mode: '0755'
+
+    - name: Configure K3s for the private lab
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/config.yaml
+        mode: '0644'
+        content: "{{ k3s_config | to_nice_yaml }}"
+      vars:
+        k3s_config:
+          node-ip: "{{ k3s_node_ip }}"
+          disable:
+            - traefik
+            - servicelb
+      notify: Restart K3s
+
+    - name: Check the installed K3s release
+      ansible.builtin.command: /usr/local/bin/k3s --version
+      register: k3s_installed
+      changed_when: false
+      failed_when: false
+
+    - name: Check for the K3s systemd unit
+      ansible.builtin.stat:
+        path: /etc/systemd/system/k3s.service
+      register: k3s_unit
+
+    - name: Install the pinned K3s server release
+      when: >-
+        not k3s_unit.stat.exists or
+        ('k3s version ' ~ k3s_version ~ ' ') not in k3s_installed.stdout
+      block:
+        - name: Download the installer from the matching release tag
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/k3s-io/k3s/refs/tags/{{ k3s_version }}/install.sh"
+            dest: /usr/local/src/k3s-install.sh
+            force: true
+            mode: '0644'
+
+        - name: Install K3s and register its systemd service
+          ansible.builtin.command: /bin/sh /usr/local/src/k3s-install.sh server
+          environment:
+            INSTALL_K3S_VERSION: "{{ k3s_version }}"
+            INSTALL_K3S_SKIP_START: 'true'
+          notify: Restart K3s
+
+    - name: Apply K3s configuration before checking readiness
+      ansible.builtin.meta: flush_handlers
+
+    - name: Keep K3s enabled and running
+      ansible.builtin.systemd_service:
+        name: k3s
+        enabled: true
+        state: started
+
+    - name: Wait for the Kubernetes node to report Ready
+      ansible.builtin.command: >-
+        /usr/local/bin/k3s kubectl wait --for=condition=Ready
+        node --all --timeout=10s
+      register: k3s_ready
+      until: k3s_ready.rc == 0
+      retries: 18
+      delay: 5
+      changed_when: false
+
+  handlers:
+    - name: Restart K3s
+      ansible.builtin.systemd_service:
+        name: k3s
+        daemon_reload: true
+        state: restarted

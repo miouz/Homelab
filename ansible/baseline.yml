@@ -1,0 +1,17 @@
+---
+- name: Apply the Ubuntu baseline
+  hosts: ubuntu_nodes
+  become: true
+  tasks:
+    - name: Refresh stale apt metadata and apply safe package upgrades
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+        upgrade: safe
+
+    - name: Install K3s download prerequisites
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+        state: present
