@@ -52,10 +52,13 @@ require the guest's future subnet address as the source.
 
 ## DNS failed despite an address and route
 
-**Evidence:** guest used BRIDGE_IP as DNS and gateway, but getent returned no
+**Evidence:** guest used the libvirt bridge address as DNS and gateway, but getent returned no
 addresses. UFW status showed DNS allowances were missing.
 
 **Host fix:**
+
+Replace `DEFAULT_SUBNET_CIDR` and `BRIDGE_IP` with values from
+`virsh -c qemu:///system net-dumpxml default` before running these commands.
 
 ```bash
 sudo ufw allow in on virbr0 proto udp from DEFAULT_SUBNET_CIDR to BRIDGE_IP port 53
@@ -76,6 +79,8 @@ getent ahostsv4 archive.ubuntu.com
 allowance. Libvirt NAT rules were present.
 
 **Host fix:**
+
+Replace `DEFAULT_SUBNET_CIDR` with the `default` network's current subnet.
 
 ```bash
 sudo ufw route allow in on virbr0 from DEFAULT_SUBNET_CIDR to any

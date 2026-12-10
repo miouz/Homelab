@@ -11,8 +11,8 @@ Related: [[Homelab overview]], [[VM networking troubleshooting]], [[Libvirt comm
 | Resources | 2 vCPUs, 2048 MiB RAM, 20 GiB virtual disk |
 | Libvirt connection | qemu:///system |
 | Network | default, NAT through virbr0 |
-| Gateway and DNS | BRIDGE_IP |
-| Observed guest IPv4 | GUEST_IP (DHCP; may change) |
+| Gateway and DNS | libvirt `default` bridge address |
+| Observed guest IPv4 | DHCP lease on `default` (may change) |
 | SSH user | ubuntu |
 | Runtime files | /var/lib/libvirt/images/ubuntu-lab/ |
 
@@ -31,7 +31,7 @@ Related: [[Homelab overview]], [[VM networking troubleshooting]], [[Libvirt comm
 - Domain creation completed and console reached a login prompt.
 - SSH connected successfully.
 - `sudo cloud-init status --wait` returned `status: done`.
-- DHCP lease showed GUEST_IP.
+- DHCP lease showed an address on the `default` network.
 - `getent ahostsv4 archive.ubuntu.com` returned IPv4 addresses.
 - IPv4 HTTPS request returned `HTTP/1.1 200 OK` after UFW changes.
 

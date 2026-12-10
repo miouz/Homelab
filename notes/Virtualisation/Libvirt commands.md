@@ -80,7 +80,7 @@ in [[VM networking troubleshooting]].
 ssh ubuntu@GUEST_IP
 ```
 
-Check the current DHCP lease if that address no longer works.
+Replace `GUEST_IP` with the current DHCP lease before running the command.
 
 ## Inside the guest
 

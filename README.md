@@ -38,44 +38,24 @@ The host is **both my desktop/media machine and my virtualization host**. Lab wo
 ## 🏗️ Target architecture
 
 ```text
-                         INTERNET
-                            |
-                          FREEBOX
-                            |
-                          ETHERNET
-                            |
-                 HP EliteDesk 800 G4 SFF
-                    Omarchy (Arch Linux)
-                    Desktop + KVM/libvirt
-                            |
-                     libvirt NAT (WAN)
-                            |
-                        OPNsense VM
-                      Firewall / Router
-                            |
-                            +-----------------------+
-                            |                       |
-                      Website subnet         Private subnet
-                            |                       |
-                            |                   Hermes VM
-                            |                       |
-                            |                   Hermes Agent
-                            |
-           +----------------+----------------+
-           |                                 |
-     Ubuntu Server VM 1                Ubuntu Server VM 2
-       K3s server                         K3s agent
-     (control plane)                    (worker node)
-           |                                 |
-           +---------- K3s cluster ----------+
-                            |
-                  Briefly microservices
-             Deployments / Services / Ingress
-                 Config / Secrets / Storage
-                            |
-                 Observability & Security
-            Prometheus / Grafana / Alerts
-               RBAC / NetworkPolicies
+ Internet / Freebox
+        |
+ Omarchy host (HP EliteDesk, KVM/libvirt, Tailscale)
+        |
+        +-- default / virbr0 (libvirt NAT) -----> OPNsense WAN
+        +-- opnsense-mgmt / virbr-mgmt ----------> OPNsense OPT2
+            management host address              management GUI (HTTPS)
+
+ OPNsense VM (firewall / router)
+        +-- SITE gateway -- site-lan -- ubuntu-lab + worker
+        |                                   K3s cluster
+        |                                        |
+        |                                Briefly + observability
+        +-- LAN gateway --- hermes-lan -- Hermes VM
+
+ MacBook -- Tailscale --> Omarchy -- management bridge --> OPT2 HTTPS
+ MacBook -- Tailscale SSH -------------------------------> lab VMs
+ Hermes  -- Tailscale -----------------------------------> Ollama on MacBook
 ```
 
 **Note:** K3s server nodes can also schedule application Pods by default; workloads are not automatically restricted to the worker. I will inspect and control placement as part of learning scheduling.
@@ -84,30 +64,26 @@ The host is **both my desktop/media machine and my virtualization host**. Lab wo
 
 ### 🔐 Remote administration and public access
 
-**Current network.** OPNsense provides DHCP and routes traffic for two
-separate libvirt bridges and subnets. The temporary host address used during
-setup has been removed. Use the local OPNsense VNC console for recovery.
+**Current network boundaries.** OPNsense routes `site-lan` and `hermes-lan`
+on separate libvirt bridges. Omarchy reaches the OPNsense web GUI on the
+dedicated `opnsense-mgmt` bridge. The MacBook reaches that one management IP
+through a Tailscale route on Omarchy. The local OPNsense VNC console remains
+the recovery path.
 
-```text
-Home LAN / Internet
-         |
- libvirt NAT (WAN)
-         |
-     OPNsense
-       |    |
-       |    +-- site-lan   --> ubuntu-lab (Briefly planned)
-       +------- hermes-lan --> Hermes VM (Hermes Agent)
+| Source | Destination | Observed access |
+|---|---|---|
+| Omarchy | OPNsense OPT2 management GUI | Allowed; HTTPS GET returned HTTP 200. |
+| MacBook over Tailscale via Omarchy | OPNsense OPT2 management GUI | Allowed; web GUI opened. Tailscale advertises only the GUI host address. |
+| Hermes VM | OPNsense LAN GUI | Blocked; matching firewall log entry and request timeout. |
+| Ubuntu and Hermes VMs | Their OPNsense gateways for DHCP/DNS; outbound IPv4 HTTPS | Allowed in the Phase 2 checks. |
+| Either guest | The other guest or the home router on tested paths | Blocked in the Phase 2 checks. |
+| MacBook over Tailscale | Ubuntu and Hermes VM SSH | Allowed in the Phase 2 checks. |
+| Hermes VM over Tailscale | Ollama on the MacBook | Allowed in the Phase 2 checks. |
 
-Mac -- SSH over Tailscale --> ubuntu-lab and Hermes VM
-Hermes VM -- Tailscale --> Ollama on the Mac
-Mac and phone -- private access --> Hermes UI
-```
-
-OPNsense rules block routed private IPv4 destinations from both subnets,
-with an exception for DNS to each subnet's gateway. Tailscale grants allow
-the Mac to initiate SSH to both guests and the Hermes VM to reach Ollama.
-Both guests retain outbound HTTPS. The Phase 2 checklist records private
-Hermes UI access from the Mac and phone.
+These are tested paths, not a claim that every possible port or route was
+probed. Tailscale SSH and Ollama connections use the overlay path; OPNsense
+rules apply to traffic entering its interfaces. Details and recovery commands
+are in the [OPNsense management runbook](notes/Virtualisation/OPNsense%20runbook.md).
 
 Administrative interfaces (SSH, OPNsense, Kubernetes API, Grafana administration and databases) stay private. Public access to Briefly is a separate, deliberate security decision; a tunnel or controlled HTTPS ingress can be evaluated when the app is ready.
 
@@ -529,7 +505,10 @@ the home router have been tested. The Hermes VM reaches Ollama over Tailscale,
 and `ubuntu-lab` times out on the same endpoint. The Phase 2 checklist records
 guest-to-host isolation, Hermes request routing, and private UI access as
 complete. The OPNsense VNC recovery procedure is documented. A firewall
-rollback drill remains to be practised.
+rollback drill remains to be practised. A dedicated OPNsense management
+network now provides direct HTTPS access from Omarchy and access from the
+MacBook through a restricted Tailscale route; the configuration and observed
+checks are in the [OPNsense management runbook](notes/Virtualisation/OPNsense%20runbook.md).
 
 **Scope for the month.** Keep Briefly private. Defer the standalone Phase 3 hardening work, public hosting, the full monitoring stack, and GitOps. Bring the K3s worker online after the first Briefly user flow works. Limit the Google Cloud exercise to one component and tear it down after verification.
 
