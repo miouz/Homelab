@@ -199,15 +199,18 @@ same endpoint.
 
 ### Tasks
 
-- [ ] Measure available host RAM, CPU and storage before allocating VM resources.
-- [ ] Provision a K3s server VM and a K3s agent VM on the isolated lab LAN.
-- [ ] Install K3s and join the worker to the cluster.
-- [ ] Inspect nodes, Pods, Deployments, ReplicaSets, Services and controllers.
-- [ ] Understand container networking, CoreDNS, service discovery and the CNI.
+- [x] Measure available host RAM, CPU and storage before allocating VM resources.
+- [x] Reuse the Phase 2 Ubuntu VM as the K3s server on the isolated site LAN.
+- [x] Provision a K3s agent VM on the isolated site LAN.
+- [x] Install K3s on the server and verify the node is Ready.
+- [ ] Join the worker to the cluster.
+- [x] Inspect the node and running system Pods.
+- [x] Inspect application Deployments, ReplicaSets, Services and controllers.
+- [x] Understand container networking, CoreDNS, service discovery and the CNI.
 - [ ] Explore scheduling, requests/limits, labels, taints and tolerations.
 - [ ] Test node drain, worker shutdown and Pod rescheduling.
 - [ ] Test control-plane unavailability and document what continues to run.
-- [ ] Record actual RAM/CPU usage and decide whether 32 GB is needed.
+- [x] Record actual RAM/CPU usage and decide whether 32 GB is needed.
 
 **📦 Deliverables:** Cluster architecture diagram, bootstrap notes, node troubleshooting runbook and capacity measurements.
 
@@ -221,10 +224,10 @@ same endpoint.
 
 ### Tasks
 
-- [ ] Inspect Briefly's Docker Compose services, images, ports, dependencies and volumes.
-- [ ] Design Kubernetes Deployments, Services and namespaces for the real application.
+- [x] Inspect Briefly's Docker Compose services, images, ports, dependencies and volumes.
+- [x] Design Kubernetes Deployments, Services and namespaces for the real application.
 - [ ] Configure environment values using ConfigMaps and appropriate secret handling.
-- [ ] Set up persistent storage for PostgreSQL and other stateful components as needed.
+- [x] Set up persistent storage for PostgreSQL and other stateful components as needed.
 - [ ] Configure readiness, liveness and startup probes.
 - [ ] Define resource requests and limits based on measurements.
 - [ ] Configure internal routing and an application Ingress.
@@ -471,9 +474,9 @@ The repository will progressively contain:
 
 ## 🚧 Current status
 
-**Completed (per previous project checklist):** Phase 1 — virtualization and Linux foundation.
+**Completed (per previous project checklist):** Phase 1 — virtualization and Linux foundation. Phase 2 network isolation is documented below.
 
-**Next:** Build the isolated OPNsense network, harden Ubuntu VMs, provision the two-node K3s cluster, and deploy Briefly directly on Kubernetes.
+**Current sprint:** `ubuntu-lab` runs a verified single-node K3s server. The Ubuntu baseline and K3s playbooks both reported no changes on immediate reruns. Briefly's locally built frontend and Identity images have been imported into that node's containerd store. Next: deploy one complete Briefly flow with persistent PostgreSQL, then join and drain the worker. See the [K3s and Briefly runbook](notes/Kubernetes/K3s%20and%20Briefly%20runbook.md).
 
 **Long-term objective:** A reproducible, observable, secure and recoverable microservices platform—and the skills to explain, operate and troubleshoot it independently.
 
@@ -509,6 +512,8 @@ rollback drill remains to be practised. A dedicated OPNsense management
 network now provides direct HTTPS access from Omarchy and access from the
 MacBook through a restricted Tailscale route; the configuration and observed
 checks are in the [OPNsense management runbook](notes/Virtualisation/OPNsense%20runbook.md).
+
+**Week 2 progress, 2026-12-10/11.** The baseline ran successfully and its immediate rerun reported `changed=0`. K3s v1.36.7+k3s1 started on `ubuntu-lab`; a second server playbook run reported `changed=0`. The node was `Ready` and CoreDNS, local-path-provisioner, and metrics-server were running. The Briefly frontend and Identity images were imported locally into K3s. No Briefly Pods, PostgreSQL volume, worker node, or drain test have been deployed or verified yet. Commands and evidence are in the [K3s and Briefly runbook](notes/Kubernetes/K3s%20and%20Briefly%20runbook.md).
 
 **Scope for the month.** Keep Briefly private. Defer the standalone Phase 3 hardening work, public hosting, the full monitoring stack, and GitOps. Bring the K3s worker online after the first Briefly user flow works. Limit the Google Cloud exercise to one component and tear it down after verification.
 

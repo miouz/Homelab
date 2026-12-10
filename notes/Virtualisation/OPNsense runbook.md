@@ -185,11 +185,13 @@ On Omarchy, use `virsh -c qemu:///system domiflist opnsense` to see the networks
 
 ## Check the Ubuntu DHCP reservation
 
-1. In the web interface, identify the DHCP service enabled for the site LAN. Check its active leases and its configured reservations, which may be called static mappings or hosts depending on the service.
-2. Look for `ubuntu-lab` by its MAC address. Inside the guest, `cat /sys/class/net/enp1s0/address` shows the MAC and `ip -br -4 addr show dev enp1s0` shows its current IPv4 address.
-3. An active lease shows the address currently assigned. A matching configured reservation identifies the address intended to stay stable for the future K3s worker to reach. The reservation still needs to be checked.
+1. In OPNsense, open **Services → Dnsmasq DNS & DHCP → Leases**. The SITE row shows the current lease and whether it is dynamic. A dynamic lease alone does not reserve the address.
+2. Open **Services → Dnsmasq DNS & DHCP → Hosts**. Find an entry matching `ubuntu-lab`'s site LAN MAC and address. Inside the guest, `cat /sys/class/net/enp1s0/address` shows its MAC and `ip -br -4 addr show dev enp1s0` shows its current IPv4 address.
+3. If the Hosts list is empty, add a host entry with that MAC, its current site LAN address, and host name `ubuntu-lab`; then **Save** and **Apply**. Recheck the Hosts list. This keeps the K3s server address stable for the future worker.
 
-[OPNsense DHCP reservations](https://docs.opnsense.org/manual/dhcp.html#reservations)
+On 2026-12-10, the SITE lease was observed as dynamic and the Dnsmasq Hosts list was empty. The user subsequently reported creating the reservation. Its presence after Apply and address retention after a DHCP renewal have not yet been independently checked.
+
+[OPNsense Dnsmasq DHCP reservations](https://docs.opnsense.org/manual/dnsmasq.html#dhcp-reservations)
 
 ## Recover after losing access
 

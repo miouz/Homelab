@@ -62,7 +62,7 @@ The script provisions the VM in this order:
 4. Register that XML with `virsh define` and boot the VM with `virsh start`, both against `qemu:///system`.
 
 Existing VM definitions and preparation/runtime destinations are protected by default.
-Pass `--network lab-lan` to place a new guest behind OPNsense.
+Pass `--network site-lan` to place a new Kubernetes guest behind OPNsense.
 
 ### Storage
 
@@ -98,7 +98,7 @@ On the host, find the current guest address:
 virsh --connect qemu:///system domifaddr ubuntu-lab
 ```
 
-On `lab-lan`, OPNsense provides DHCP. If the command returns no address, use
+On `site-lan`, OPNsense provides DHCP. If the command returns no address, use
 `virsh --connect qemu:///system domiflist ubuntu-lab` to find the guest MAC
 address and match it to the lease in OPNsense.
 

@@ -13,11 +13,25 @@ read -r -p 'Guest IPv4 address on site-lan: ' K3S_NODE_IP
 ansible ubuntu_nodes -i ansible/inventory.example.yml -m ansible.builtin.ping \
   -e "ubuntu_lab_address=$UBUNTU_LAB_ADDRESS"
 
+# Also verify that the regular SSH user can run commands through sudo.
+ansible ubuntu_nodes -i ansible/inventory.example.yml \
+  -b -m ansible.builtin.command -a 'id -u' \
+  -e "ubuntu_lab_address=$UBUNTU_LAB_ADDRESS"
+
 ansible-playbook -i ansible/inventory.example.yml ansible/baseline.yml \
   -e "ubuntu_lab_address=$UBUNTU_LAB_ADDRESS"
 ```
 
 Use a Bash shell for these prompts. The SSH address can be the guest's Tailscale address or hostname. To find the current site LAN address, run `ip -br -4 addr show dev enp1s0` inside the guest and enter the IP without its CIDR suffix. If Ubuntu reports a pending reboot after patching, reboot and reconnect before starting K3s.
+
+Check whether the package upgrade requested a reboot without exposing any guest secrets:
+
+```bash
+ssh "ubuntu@$UBUNTU_LAB_ADDRESS" \
+  'if test -e /var/run/reboot-required; then echo "reboot required"; else echo "no reboot required"; fi'
+```
+
+Before K3s installation, confirm that OPNsense has a DHCP reservation for the server's site LAN address. The future worker must be able to reach a stable server address. See the [OPNsense runbook](../notes/Virtualisation/OPNsense%20runbook.md#check-the-ubuntu-dhcp-reservation).
 
 ```bash
 ansible-playbook -i ansible/inventory.example.yml ansible/k3s-server.yml \
@@ -29,11 +43,13 @@ K3s ships containerd and kubectl. The playbook uses the lab LAN address as the K
 
 ```bash
 ssh "ubuntu@$UBUNTU_LAB_ADDRESS" 'sudo k3s kubectl get nodes -o wide'
-ssh "ubuntu@$UBUNTU_LAB_ADDRESS" 'sudo k3s kubectl get pods -A'
+ssh "ubuntu@$UBUNTU_LAB_ADDRESS" 'sudo k3s kubectl get pods -A -o wide'
 ```
 
 Expect the node to show `Ready`. Repeat both playbooks with the same inputs and look for `changed=0` and `failed=0`. The baseline can report changes again when apt metadata expires or new updates become available.
 
 ## Lab evidence
 
-The original apt-only baseline was run on one Ubuntu VM. Its first run reported `changed=1`; its immediate rerun reported `changed=0`. Both runs reported `unreachable=0` and `failed=0`. The prerequisite task and K3s server playbook still need guest verification.
+On 2026-12-10, Ansible reached `ubuntu-lab` through its private management address and `id -u` returned `0` with `become`. The first baseline run reported `ok=3 changed=1 unreachable=0 failed=0`; its immediate rerun reported `ok=3 changed=0 unreachable=0 failed=0`. Ubuntu reported no pending reboot.
+
+The first K3s server run reported `ok=11 changed=5 unreachable=0 failed=0`. The immediate rerun reported `ok=8 changed=0 unreachable=0 failed=0 skipped=2`. `kubectl get nodes -o wide` showed `ubuntu-lab` as `Ready`, with role `control-plane`, version `v1.36.7+k3s1`, and its site LAN address as `INTERNAL-IP`. CoreDNS, local-path-provisioner, and metrics-server were all `1/1 Running` with zero restarts at that check. The worker has not been joined.
