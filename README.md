@@ -476,7 +476,7 @@ The repository will progressively contain:
 
 **Completed (per previous project checklist):** Phase 1 — virtualization and Linux foundation. Phase 2 network isolation is documented below.
 
-**Current sprint:** `ubuntu-lab` runs a verified single-node K3s server. The Ubuntu baseline and K3s playbooks both reported no changes on immediate reruns. Briefly's locally built frontend and Identity images have been imported into that node's containerd store. Next: deploy one complete Briefly flow with persistent PostgreSQL, then join and drain the worker. See the [K3s and Briefly runbook](notes/Kubernetes/K3s%20and%20Briefly%20runbook.md).
+**Current status:** `ubuntu-lab` runs a verified single-node K3s server. The Ubuntu baseline and K3s playbooks both reported no changes on immediate reruns. Briefly's locally built frontend and Identity images have been imported into that node's containerd store. Next: deploy one complete Briefly flow with persistent PostgreSQL, then join and drain the worker. See the [K3s and Briefly runbook](notes/Kubernetes/K3s%20and%20Briefly%20runbook.md).
 
 **Long-term objective:** A reproducible, observable, secure and recoverable microservices platform—and the skills to explain, operate and troubleshoot it independently.
 

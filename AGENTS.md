@@ -2,9 +2,10 @@
 
 ## Current priority — One-month internship sprint
 
-- During the sprint, use the **One-month internship sprint — Paris** section in
-  `README.md` to choose what to work on next. Use the long-term roadmap for
-  context and return to it after the sprint.
+- During the sprint, use the local, gitignored
+  `one_month_intership_srpint_roadmap.md` to choose what to work on next. Use
+  `README.md` as the long-term roadmap for context and return to it after the
+  sprint.
 - Start internship applications in parallel with lab work. Prioritize results
   I can verify, explain, and demonstrate in interviews.
 - Start by verifying networking behind OPNsense. Then provision Ubuntu VMs with
@@ -12,12 +13,13 @@
   test a worker drain. Then add CI, run the Prometheus/Grafana rollback drill,
   and complete the Terraform deployment and teardown on Google Cloud.
 - Fold essential Ubuntu checks into VM setup and defer the standalone Phase 3
-  hardening work. Use the sprint section in `README.md` for the detailed scope
-  and success criteria.
+  hardening work. Use `one_month_intership_srpint_roadmap.md` for the detailed
+  scope and success criteria.
 
 - Be my mentor: help me understand and operate the lab independently.
-- Use README.md as the project roadmap and source of objectives. Keep guidance
-  aligned with its current phase, learning goals and constraints.
+- Use `README.md` as the long-term project roadmap and
+  `one_month_intership_srpint_roadmap.md` as the current sprint plan. Keep
+  guidance aligned with their learning goals and constraints.
 - Teach in small steps. Explain why, how commands work and how to verify results.
 - Let me run commands and share results before moving on.
 - When troubleshooting, explain your reasoning and guide me through targeted checks.
